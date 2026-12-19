@@ -1,7 +1,10 @@
 package io.github.soryyyn.elsewhere.client;
 
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.client.AllBlockEntityRenders;
 import com.zurrtum.create.client.AllFluidConfigs;
+import com.zurrtum.create.client.content.kinetics.base.SingleAxisRotatingVisual;
+import com.zurrtum.create.client.foundation.blockEntity.behaviour.audio.KineticAudioBehaviour;
 import io.github.soryyyn.elsewhere.client.end.CairnModel;
 import io.github.soryyyn.elsewhere.client.end.CairnRenderer;
 import io.github.soryyyn.elsewhere.client.end.UpwellRenderTypes;
@@ -20,11 +23,14 @@ import io.github.soryyyn.elsewhere.client.tether.TetherLinksScreen;
 import io.github.soryyyn.elsewhere.client.tether.TetherPoolSound;
 import io.github.soryyyn.elsewhere.client.tether.TetherScreen;
 import io.github.soryyyn.elsewhere.client.ticker.DeliverToMe;
+import io.github.soryyyn.elsewhere.client.unmaker.UnmakerRenderer;
+import io.github.soryyyn.elsewhere.client.unmaker.UnmakerTooltipBehaviour;
 import io.github.soryyyn.elsewhere.fluid.ElsewhereFluids;
 import io.github.soryyyn.elsewhere.registry.ElsewhereBlockEntityTypes;
 import io.github.soryyyn.elsewhere.registry.ElsewhereEntityTypes;
 import io.github.soryyyn.elsewhere.registry.EndBlocks;
 import io.github.soryyyn.elsewhere.tether.TetherNetwork;
+import io.github.soryyyn.elsewhere.unmaker.Unmaking;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
@@ -43,6 +49,7 @@ public class CreateElsewhereClient implements ClientModInitializer {
             new io.github.soryyyn.elsewhere.client.ponder.ElsewherePonderPlugin());
         ClientPlayNetworking.registerGlobalReceiver(TetherNetwork.State.TYPE,
             (state, context) -> TetherScreen.receive(state));
+        ClientPlayNetworking.registerGlobalReceiver(Unmaking.Known.TYPE, (known, context) -> known.learn());
         net.minecraft.client.gui.screens.MenuScreens.register(io.github.soryyyn.elsewhere.registry.ElsewhereMenuTypes.TETHER_LINKS,
             TetherLinksScreen::new);
         // Gloam: its own textures (textures/block/gloam_still and _flow)
@@ -124,6 +131,11 @@ public class CreateElsewhereClient implements ClientModInitializer {
             io.github.soryyyn.elsewhere.client.particle.BloomMoteParticle.Provider::new);
         ModelLayerRegistry.registerModelLayer(CairnModel.LAYER, CairnModel::create);
         EntityRenderers.register(ElsewhereEntityTypes.CAIRN, CairnRenderer::new);
+        UnmakerRenderer.init();
+        AllBlockEntityRenders.normal(ElsewhereBlockEntityTypes.UNMAKER, UnmakerRenderer::new,
+            SingleAxisRotatingVisual.of(UnmakerRenderer.CLAWS));
+        BlockEntityBehaviour.addClient(ElsewhereBlockEntityTypes.UNMAKER, KineticAudioBehaviour::new);
+        BlockEntityBehaviour.addClient(ElsewhereBlockEntityTypes.UNMAKER, UnmakerTooltipBehaviour::new);
         UpwellRenderTypes.init();
         net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(EndBlocks.UPWELL_ENTITY,
             UpwellRenderer::new);
