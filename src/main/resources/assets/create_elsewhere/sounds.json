@@ -192,5 +192,15 @@
     "sounds": [
       "create_elsewhere:entity/tether_delivery/wait"
     ]
+  },
+  "block.upwell.ambient": {
+    "subtitle": "create_elsewhere.subtitles.block.upwell.ambient",
+    "sounds": [
+      {
+        "name": "create_elsewhere:entity/tether_delivery/wait",
+        "pitch": 0.8,
+        "attenuation_distance": 28
+      }
+    ]
   }
 }

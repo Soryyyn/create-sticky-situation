@@ -1,18 +1,25 @@
 package io.github.soryyyn.elsewhere.gametest;
 
 import com.mojang.logging.LogUtils;
+import io.github.soryyyn.elsewhere.end.EndLand;
+import io.github.soryyyn.elsewhere.registry.EndBlocks;
 import java.util.List;
 import java.util.Set;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.FlowerBedBlock;
+import net.minecraft.world.level.block.VegetationBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import org.slf4j.Logger;
 
 /**
  * Every block and item the mod added in the current build steps, labelled, in one place: cloning (the Cloning Chamber
- * and the Bucket of Gloam), Gloam still and flowing, and the syringes. Screenshots: everything, each row up close. Each
- * build step adds its blocks here.
+ * and the Bucket of Gloam), Gloam still and flowing, the syringes, and the blocks of the Ruins on two shelves. Screenshots: everything, each row up
+ * close. Each build step adds its blocks here.
  */
 public class TextureGalleryClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -42,6 +49,7 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 item(-8, row, 24, "sampling_syringe"), syringe(-6, row, 24, 8), syringe(-4, row, 24, 15),
                 syringe(-2, row, 24, 23), syringe(0, row, 24, 30)))
                 server.runCommand(command);
+            endBiomes(server, row);
             for (Object[] label : new Object[][] {
                 {-6, row, 0, "Cloning Chamber"}, {-4, row, 0, "Bucket of Gloam"},
                 {4.5, Y, 8.5, "Gloam"},
@@ -79,12 +87,41 @@ public class TextureGalleryClientGameTest implements FabricClientGameTest {
                 29.8, Set.of(), 180, 14, true));
             settle(context);
             context.takeScreenshot("gallery_syringes_row");
+            server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().teleportTo(s.overworld(), 0.5, Y + 4.5,
+                27.5, Set.of(), 180, 0, true));
+            settle(context);
+            context.takeScreenshot("gallery_end_biomes");
             context.runOnClient(mc -> {
                 if (mc.gui.hud.isHidden())
                     mc.gui.hud.toggle();
             });
         }
         LOGGER.info("Texture gallery done");
+    }
+
+    /** Two shelves for each biome: its stone, and what grows there on its turf. */
+    private static void endBiomes(TestServerContext server, int row) {
+        server.runOnServer(s -> {
+            int y = row;
+            for (EndLand land : EndLand.values()) {
+                int stone = -10, plant = -10;
+                for (Block block : land.blocks.all()) {
+                    BlockState state = block.defaultBlockState();
+                    if (block instanceof VegetationBlock) {
+                        s.overworld().setBlockAndUpdate(new BlockPos(plant, y + 2, 16), land.blocks.turf().defaultBlockState());
+                        s.overworld().setBlockAndUpdate(new BlockPos(plant, y + 3, 16), state.trySetValue(FlowerBedBlock.AMOUNT, 4));
+                        plant += 2;
+                    } else {
+                        boolean grown = List.of(land.blocks.turf(), land.blocks.leaves(), land.blocks.bloom()).contains(block);
+                        s.overworld().setBlockAndUpdate(grown ? new BlockPos(plant, y + 2, 16) : new BlockPos(stone, y, 16), state);
+                        plant += grown ? 2 : 0;
+                        stone += grown ? 0 : 2;
+                    }
+                }
+                y += 4;
+            }
+            s.overworld().setBlockAndUpdate(new BlockPos(10, row + 2, 16), EndBlocks.UPWELL.defaultBlockState());
+        });
     }
 
     /** An item shown floating over the floor at x, z, turned to the camera. */

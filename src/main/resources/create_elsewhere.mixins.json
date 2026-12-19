@@ -7,6 +7,7 @@
     "ClipContextDriftMixin",
     "EjectorItemEntityDriftMixin",
     "EjectorItemEntityGulletMixin",
+    "EndGatewayGroundMixin",
     "EntityDriftMixin",
     "GloamCopyAnimalMixin",
     "GloamCopyExperienceMixin",
@@ -15,7 +16,8 @@
     "LivingEntityDriftMixin",
     "ProjectileDriftMixin",
     "ServerLevelDriftMixin",
-    "ServerPlayerDriftMixin"
+    "ServerPlayerDriftMixin",
+    "TheEndBiomeSourceMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -1,0 +1,6 @@
+{
+  "type": "create_elsewhere:fallen_well",
+  "biomes": "#create_elsewhere:has_structure/fallen_well",
+  "spawn_overrides": {},
+  "step": "surface_structures"
+}

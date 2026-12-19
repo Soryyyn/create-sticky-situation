@@ -1,7 +1,8 @@
 # Create: Elsewhere
 
 A Create addon for Fabric 26.3 (Create Fly) around **Gloam**, a dark matter from the void under the End. **Gloam Gullets**
-send packages to any dimension and to players, and **Cloning Chambers** grow copies of mobs.
+send packages to any dimension and to players, **Cloning Chambers** grow copies of mobs, and the End
+has three more biomes: **the Ruins**, **the Spires** and **the Steps**.
 
 All Rights Reserved. The models and textures in here are placeholders.
 
@@ -214,7 +215,59 @@ A block that looks solid, and everything flies through it and keeps its speed: f
   moves are replaced by the speed they hold, and what changes it between two ticks counts.
 - Pressed in a basin, without heat: 4 Coagulated Gloam and a magma cream give 4.
 
+## The End biomes
+
+Three biomes of the End's outer islands. They have the End's own sky and its chorus plants. Each has a stone and a turf in
+colours that vanilla has no stairs, slabs or walls of, and two brighter colours for what grows there.
+
+| | Stone | Turf | Glows | Petals | Landmark |
+|---|---|---|---|---|---|
+| The Ruins | Fallstone, ink blue | Flickerturf, teal | pink | apricot | ruins that fall up |
+| The Spires | Spirestone, plum | Duskturf, periwinkle | amber | rose | leaning spikes, with glowing drops over their tips |
+| The Steps | Stepstone, pistachio | Deepturf, forest green | coral | lilac | hills of stone columns, some afloat over a light |
+
+- **Where.** Each has about a seventh of the outer islands, from their middle to their edge, never the main island. Within
+  a region of some 640 blocks there is only one of the three (`EndBiomes`). `/locate biome create_elsewhere:the_ruins`,
+  `the_spires` and `the_steps` find them. End cities don't generate in them.
+- **Ground.** Turf, 2 to 5 blocks of the biome's stone under it, then End stone (`TurfFeature`). On the turf grow meadows
+  of grass and beds of petals with bells among them (`GrassFeature`).
+- **Blossoms.** Trees with a trunk of stone and a crown of leaves with lights in it (`BlossomFeature`). In the Ruins the top
+  of the crown comes apart and rises, in the Spires it ends in a point, in the Steps it is flat, with a smaller one on a
+  branch.
+- **Motes.** Specks of light rise off blossoms and bells.
+- **Small ruins.** In the Ruins, a broken wall or a row of broken pillars, in one of 4 chunks.
+- **Fallen well.** In the Ruins, a round tower with an Upwell at its bottom, one in 8x8 chunks at most, and only where all
+  of it fits in the biome. The current goes up to a floating island with a chest.
+  `/locate structure create_elsewhere:fallen_well` finds it.
+- **Falling up.** A ruin is drawn whole, then its top is broken into a few big pieces that hang higher the further up they
+  were (`Blueprint`).
+- **Loot.** The chest holds Coagulated Gloam, Create parts like cogwheels, Electron Tubes and now and then a Precision
+  Mechanism.
+- **Gateways.** An End gateway into one of the biomes leads to the ground, not onto something that stands on it or hangs
+  over it (`EndGatewayGroundMixin`).
+
+Their blocks:
+
+- **Fallstone, Spirestone and Stepstone.** Bricks, Pillar and the Chiseled stone are made from each by hand or in a
+  stonecutter, Cracked Bricks in a furnace. The plain stone and its bricks have stairs, slabs and walls.
+- **Turf and grass.** Turf drops its stone without Silk Touch. Grass only drops with shears. Chorus plants grow on turf.
+- **Bells and petals.** Flickerbell, Duskbell and Deepbell are flowers that glow. Flickerpetals, Duskpetals and Deeppetals
+  lie on the ground, up to four on a block, like Pink Petals.
+- **Leaves.** Flickerleaves, Duskleaves and Deepleaves drop with shears or Silk Touch, else now and then a bell. Those of a
+  grown tree don't decay.
+- **Blooms.** Flickerbloom, Duskbloom and Deepbloom are the lights in the blossoms, a full block. 4 bells make one.
+- **Upwell.** A current stands on it, 48 blocks high or up to the first block in its way (`ElsewhereConfig`). It carries
+  players, mobs and items up and floats them at its top. Who sneaks sinks, and nothing takes fall damage in it. There is
+  no recipe: it is only found in fallen wells, and can be taken with a pickaxe.
+- **Filled by a Spout, with Gloam.** 10 mB turn End stone into Fallstone, a Dripstone Block into Spirestone and Basalt into
+  Stepstone. 25 mB turn each stone into its turf.
+
 ## Replacing the placeholder art
+
+- The End biomes: the textures in `textures/block/` come from `tools/end_textures.py`, which lists them at its top and keeps
+  repainted ones. Models, blockstates, recipes and loot tables come from `tools/end_data.py`, which writes over them.
+  The Upwell's current is a shader in `src/client/resources/assets/create_elsewhere/shaders/`. Palette:
+  `palettes/end.gpl`.
 
 - Blockbench projects of the blocks, with their textures, are in `models/` (see its README).
 - Sampling Syringe: `textures/item/sampling_syringe.png` when full; `_empty`, `_25`, `_50` and `_75` are placeholders
